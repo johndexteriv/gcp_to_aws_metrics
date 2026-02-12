@@ -1,0 +1,10 @@
+# Local Terraform state (sensitive; use remote backend in production)
+terraform.tfstate
+terraform.tfstate.backup
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Optional: keep secrets out of repo
+*.tfvars
+!*.tfvars.example

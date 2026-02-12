@@ -1,0 +1,41 @@
+# Helm values template: groundcover sensor + GCP Monitoring integration (BYOC on AWS)
+# 1. Replace: projectId, metricPrefixes, and (if used) secret/volume for credentials.
+# 2. Use: helm upgrade --install groundcover-sensor <chart> -f helm-values-gcp_monitoring.yaml -n <namespace>
+#
+# Reference: https://docs.groundcover.com/integrations/data-sources/google-cloud-monitoring/ingest-google-cloud-monitoring-metrics
+# Supported prefixes: https://cloud.google.com/monitoring/api/metrics_gcp
+
+global:
+  integrations:
+    agent:
+      enabled: true
+
+integrationsAgent:
+  targets:
+    # GCP Monitoring target (exact key may vary by chart: googlecloudmonitoring / gcp / gcm)
+    googlecloudmonitoring:
+      - projectId: <GCP_PROJECT_ID>
+        interval: 5m
+        metricPrefixes:
+          - compute.googleapis.com
+          - cloudsql.googleapis.com
+          - run.googleapis.com
+          # Add more from: https://cloud.google.com/monitoring/api/metrics_gcp
+        extraLabels:
+          environment: "gcp"
+  # Optional: use only if the sensor runs with a GCP key file in the cluster
+  env:
+    - name: GOOGLE_APPLICATION_CREDENTIALS
+      value: /path/to/credentials.json
+  # If mounting credentials from a secret, uncomment and adjust to match your chart:
+  # volumeMounts:
+  #   - name: gcp-credentials
+  #     mountPath: /path/to
+  #     readOnly: true
+  # volumes:
+  #   - name: gcp-credentials
+  #     secret:
+  #       secretName: gcp-groundcover-integrations
+  #       items:
+  #         - key: credentials.json
+  #           path: credentials.json
